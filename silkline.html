@@ -43,14 +43,49 @@ mark.num{background:#35e0c240;outline:1px solid var(--a)}mark.key{background:#ff
 #setup label{display:block;margin-top:12px;font-weight:600}#setup small{color:var(--mut);display:block}
 #setup input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:4px;font-size:14px}
 #setup .row{display:flex;gap:8px;margin-top:16px}
+#find{background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-width:150px}
+.page{position:absolute;inset:0;overflow:auto;padding:12px}
+.page h3{font-size:14px;margin:4px 0}.page h4{color:var(--mut);font-size:11px;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px}.tile small{display:block;color:var(--mut)}.tile b{font-size:15px}
+.page input,.page select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;font-size:14px}
+.line{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}.line>label{flex:1;min-width:90px;color:var(--mut);font-size:11px}
+.buy,.sell{flex:1;padding:13px;font-weight:800;border:0;color:#fff;border-radius:12px}.buy{background:#0d9e7c}.sell{background:#d6483d}
+.page a{color:var(--a)}.page select{color:var(--tx)}#tmsg{margin:8px 0;font-weight:600}.warn{color:var(--b)}
 </style></head><body>
 <header><b>silk<i>line</i></b>
 <button data-v="split" class="on">Split</button><button data-v="web">Web</button><button data-v="orbit">3D</button><button data-v="heat">Heat</button><button data-v="read">Reader</button>
-<button id="loop">⟳ Loop</button><button id="pause">❚❚ Pause</button><button id="factsBtn">Findings</button><button id="theme">☀</button><button id="gear">⚙</button></header>
+<button data-v="numbers">Numbers</button><button data-v="trade">Trade</button><input id="find" list="names" placeholder="Search company" autocomplete="off"><datalist id="names"></datalist><button id="loop">⟳ Loop</button><button id="pause">❚❚ Pause</button><button id="factsBtn">Findings</button><button id="theme">☀</button><button id="gear">⚙</button></header>
 <div id="status"><span id="clock"></span><span>Prices <em id="px" class="off">OFF</em></span><span id="count"></span><span id="now">Starting…</span></div>
 <div id="recent"></div>
 <main id="main">
  <section class="card" id="left"><canvas id="web"></canvas><div id="heat" class="hide"></div></section>
+ <section class="card hide" id="numbers"><div class="page" id="nbox">Pick a company first.</div></section>
+ <section class="card hide" id="trade"><div class="page">
+  <h3>Real orders · cTrader</h3>
+  <div id="tmsg">Not connected.</div>
+  <div class="line"><button id="tDemo">Connect DEMO</button><button id="tLive">Connect LIVE</button></div>
+  <div id="taccts" class="line"></div>
+  <div id="tpanel" class="hide">
+   <div class="grid"><div class="tile"><small>Balance</small><b id="tbal">—</b></div><div class="tile"><small id="tsymn">Symbol</small><b id="tpx">—</b></div></div>
+   <div class="tile" id="autobox"><b>AUTO TRADING</b>
+    <div class="line"><label>Markets (up to 8, commas)<input id="amk" value="XAUUSD" autocomplete="off"></label></div>
+    <div class="line"><label>Chart<select id="atf"><option value="5">5 min</option><option value="7" selected>15 min</option><option value="9">1 hour</option><option value="12">1 day</option></select></label><label>Lots<input id="alot" type="number" step="any" value="0.01"></label></div>
+    <div class="line"><label>Stop loss %<input id="asl" type="number" step="any" value="0.08"></label><label>Take profit %<input id="atp" type="number" step="any" value="0.16"></label></div>
+    <div class="line"><label>Max loss per trade $<input id="arisk" type="number" step="any" value="4"></label><label>Stop for the day at -$<input id="aday" type="number" step="any" value="8"></label></div>
+    <div class="line"><label>Max open<input id="aopen" type="number" value="2"></label><label>Max trades a day<input id="amax" type="number" value="8"></label></div>
+    <div class="line"><label><input type="checkbox" id="aai" checked style="width:auto"> Trade only when the AI agrees</label><button id="aitest">Test AI</button></div>
+    <div class="line"><button id="auto" style="flex:1;padding:12px;font-weight:800">AUTO OFF</button></div>
+    <div id="alog" style="max-height:150px;overflow:auto;color:var(--mut)"></div>
+   </div>
+   <div class="line"><label>Market<input id="tsym" list="tsyms" placeholder="AAPL, XAUUSD…" autocomplete="off"><datalist id="tsyms"></datalist></label></div>
+   <div class="line"><label>Size (lots)<input id="tlot" type="number" step="any" inputmode="decimal"></label><label>Stop loss %<input id="tsl" type="number" step="any" value="1" inputmode="decimal"></label><label>Take profit %<input id="ttp" type="number" step="any" value="2" inputmode="decimal"></label></div>
+   <div id="trisk" style="color:var(--mut)"></div>
+   <div class="line"><button class="buy" id="tbuy">BUY</button><button class="sell" id="tsell">SELL</button></div>
+   <h4>OPEN POSITIONS ON THIS ACCOUNT</h4><div id="tpos">None.</div>
+   <h4>TREND TEST ON YOUR BROKER'S DAILY PRICES</h4><div id="ttrend">Choose a market.</div>
+  </div>
+ </div></section>
  <section class="card" id="right"><div id="doc"><p style="color:var(--mut)">Tap a filing or a company. The crawler opens the real document from SEC and reads it here.</p></div><canvas id="spider"></canvas><div id="facts"></div></section>
 </main>
 <div id="setup" class="hide"><form id="form">
@@ -109,7 +144,8 @@ async function loadFilings(){
     rows.sort((a,b)=>(a.form==='8-K')-(b.form==='8-K'));found.push(...rows);
     filings=found.slice(0,60);recent();
   }
-  say(filings.length?filings.length+' recent filings loaded. Tap one, or press Loop.':'No recent S&P 500 filings found.');
+  say(filings.length?filings.length+' recent filings loaded.':'No recent S&P 500 filings found.');
+  if(filings.length&&!loop)$('loop').click();
 }
 function recent(){
   const box=$('recent');box.textContent='';
@@ -122,8 +158,8 @@ async function filingsFor(c){
   return x.accessionNumber.map((a,i)=>({c,acc:a,form:x.form[i],date:x.filingDate[i],doc:x.primaryDocument[i]}));
 }
 let job=0;
-async function read(f){
-  const my=++job;current=f;words=[];blocks=[];facts=[];showFacts();setView(view==='read'?'read':'split');
+async function read(f,quiet){
+  const my=++job;current=f;if(!quiet)tradeFollow();words=[];blocks=[];facts=[];aiNote='';showFacts();if(!quiet)setView(view==='read'?'read':'split');
   if(f.btn){filings.forEach(g=>g.btn&&g.btn.classList.remove('on'));f.btn.classList.add('on')}
   f.c.glow=1;
   try{
@@ -132,7 +168,7 @@ async function read(f){
     const url=`https://www.sec.gov/Archives/edgar/data/${f.c.cik}/${f.acc.replace(/-/g,'')}/${f.doc}`;
     const r=await secq(url);if(!r.ok)throw new Error('SEC document: error '+r.status);
     const html=await r.text();if(my!==job)return;
-    render(html,f,url);
+    render(html,f,url);aiRead(f);
     say(`Crawler reading ${f.c.name}'s ${f.form} (${f.date})`);
   }catch(e){if(my===job){say(e.message);loopNext=Date.now()+8000}}
 }
@@ -192,7 +228,7 @@ function findFacts(b){
 }
 function showFacts(){
   $('factsBtn').textContent='Findings'+(facts.length?' '+facts.length:'');
-  const box=$('facts');box.textContent='';box.append(el('b','Lines with figures, copied from this filing'));
+  const box=$('facts');box.textContent='';if(aiNote)box.append(el('b','AI summary (can be wrong)'),el('p',aiNote));box.append(el('b','Lines with figures, copied from this filing'));
   const ul=el('ul');facts.forEach(s=>ul.append(el('li',s)));box.append(facts.length?ul:el('p','Nothing yet.'));
 }
 
@@ -330,12 +366,14 @@ function prices(){
 /* ---------- controls ---------- */
 function setView(v){
   view=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('left').classList.toggle('hide',v==='read');$('right').classList.toggle('hide',v==='web'||v==='orbit'||v==='heat');
+  const page=v==='numbers'||v==='trade';$('numbers').classList.toggle('hide',v!=='numbers');$('trade').classList.toggle('hide',v!=='trade');
+  $('left').classList.toggle('hide',page||v==='read');$('right').classList.toggle('hide',page||v==='web'||v==='orbit'||v==='heat');
+  if(v==='numbers')numbers();if(v==='trade')tradeFollow();
   $('heat').classList.toggle('hide',v!=='heat');$('web').classList.toggle('hide',v==='heat');$('main').classList.toggle('solo',v!=='split');
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'❚❚ Pause';$('pause').classList.toggle('on',paused)};
-let li=0;$('loop').onclick=()=>{loop=!loop;$('loop').classList.toggle('on',loop);if(loop){if(!filings.length){loop=false;$('loop').classList.remove('on');return say('No filings loaded yet. Check setup.')}loopNext=0;if(!blocks.length)read(filings[li++%filings.length])}};
+let li=0;$('loop').onclick=()=>{loop=!loop;$('loop').classList.toggle('on',loop);if(loop){if(!filings.length){loop=false;$('loop').classList.remove('on');return say('No filings loaded yet. Check setup.')}loopNext=0;if(!blocks.length)read(filings[li++%filings.length],true)}};
 $('factsBtn').onclick=()=>{const f=$('facts');f.style.display=f.style.display==='block'?'none':'block';if(view!=='read'&&view!=='split')setView('split')};
 $('theme').onclick=()=>{document.body.classList.toggle('light');store.set('light',document.body.classList.contains('light')?'1':'')};
 function openSetup(){$('sRelay').value=relay;$('sMail').value=mail;$('sKey').value=fkey;$('setup').classList.remove('hide')}
@@ -344,18 +382,216 @@ $('form').onsubmit=e=>{e.preventDefault();relay=$('sRelay').value.trim();mail=$(
   if(relay&&!/^https:\/\//i.test(relay))relay='https://'+relay;
   store.set('relay',relay);store.set('mail',mail);store.set('key',fkey);$('setup').classList.add('hide');start()};
 
-let last=0,acc=0;
+/* ---------- numbers: figures, analyst counts and news (Finnhub) ---------- */
+$('find').onchange=()=>{const v=$('find').value.trim().toUpperCase();if(!v)return;const c=bySym[v.split(' ')[0]]||cos.find(c=>c.name.toUpperCase().includes(v));$('find').value='';if(!c)return say('Not in the S&P 500 list: '+v);c.glow=1;openCompany(c)};
+let nfor='';
+async function fh(path){const r=await fetch('https://finnhub.io/api/v1/'+path+'&token='+encodeURIComponent(fkey));if(!r.ok)throw new Error(r.status===429?'Finnhub limit reached, try again in a minute.':'Finnhub error '+r.status);return r.json()}
+async function numbers(){
+  const c=current&&current.c,box=$('nbox');if(!c){box.textContent='Pick a company first.';return}
+  if(!fkey){box.textContent='Add your Finnhub key in setup (⚙).';return}
+  if(nfor===c.sym)return;nfor=c.sym;box.textContent='Loading '+c.name+'…';
+  try{const day=d=>d.toISOString().slice(0,10),s=encodeURIComponent(c.sym);
+    const [m,rec,news]=await Promise.all([fh('stock/metric?symbol='+s+'&metric=all'),fh('stock/recommendation?symbol='+s),fh('company-news?symbol='+s+'&from='+day(new Date(Date.now()-7*864e5))+'&to='+day(new Date()))]);
+    if(nfor!==c.sym)return;box.textContent='';box.append(el('h3',c.sym+' · '+c.name));
+    const g=el('div',null,'grid'),x=m.metric||{};
+    [['Price',c.q&&c.q.c,'$'],['P/E',x.peTTM,''],['Earnings per share',x.epsTTM,'$'],['Sales growth, year',x.revenueGrowthTTMYoy,'%'],['Net margin',x.netProfitMarginTTM,'%'],['Return on equity',x.roeTTM,'%'],['Debt / equity',x['totalDebt/totalEquityQuarterly'],''],['Dividend yield',x.dividendYieldIndicatedAnnual,'%'],['52-week high',x['52WeekHigh'],'$'],['52-week low',x['52WeekLow'],'$']].forEach(([n,v,u])=>{const t=el('div',null,'tile');t.append(el('small',n),el('b',Number.isFinite(v)?(u==='$'?'$':'')+v.toFixed(2)+(u==='%'?'%':''):'—'));g.append(t)});
+    box.append(g);
+    if(rec&&rec[0]){const a=rec[0];box.append(el('h4','ANALYST COUNTS ('+a.period+')'),el('div',`Strong buy ${a.strongBuy} · Buy ${a.buy} · Hold ${a.hold} · Sell ${a.sell} · Strong sell ${a.strongSell}`))}
+    box.append(el('h4','NEWS, LAST 7 DAYS'));
+    (news||[]).slice(0,12).forEach(n=>{const p=el('p'),a=el('a',n.headline);if(/^https:\/\//.test(n.url)){a.href=n.url;a.target='_blank';a.rel='noopener'}p.style.margin='0 0 8px';p.append(a,el('div',n.source));box.append(p)});
+  }catch(e){nfor='';box.textContent=e.message}
+}
+
+/* ---------- real orders through cTrader, with the login your trading bot saved on this site ---------- */
+const CID='40001_PHI0xB6Yq8m5wkmErP66MQwBmizcbSendTkMCWX0Bcfp1LPyS8',LIC='https://hedge-license.katebasadat.workers.dev';
+const raw=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const T={ws:null,env:'demo',acct:0,tok:'',ready:false,syms:[],sym:null,info:{},px:{},pos:[],bars:[],hb:null,rf:null,money:2,busy:0};
+const tsay=(t,bad)=>{$('tmsg').textContent=t;$('tmsg').className=bad?'warn':''};
+const tsend=(type,payload)=>{if(T.ws&&T.ws.readyState===1)T.ws.send(JSON.stringify({clientMsgId:'s'+Date.now(),payloadType:type,payload}))};
+const acc=o=>Object.assign({ctidTraderAccountId:T.acct},o);
+async function licensed(){const key=raw('mq_lic'),device=raw('hai_dev');if(!key||!device)return false;
+  try{const r=await fetch(LIC+'/verify',{method:'POST',body:JSON.stringify({key,device})});return r.ok&&(await r.json()).ok===true}catch(e){return false}}
+async function tconnect(env){
+  if(!raw('mq_tok')||!raw('mq_sec'))return tsay('No cTrader login found. Open your trading bot in this same browser, log in there, then come back.',true);
+  if(env==='demo'&&!(+raw('mq_demo_until')>Date.now()))return tsay('Demo is locked. Unlock demo with the admin password in your trading bot first.',true);
+  tsay('Checking activation…');if(!await licensed())return tsay('Your activation key could not be confirmed. Activate the trading bot in this browser first.',true);
+  tclose();if(A.on&&A.env!==env)autoStop('Account type changed.');store.set('env',env);T.env=env;T.tok=raw('mq_tok');tsay('Connecting to '+env.toUpperCase()+'…');
+  const ws=T.ws=new WebSocket('wss://'+env+'.ctraderapi.com:5036');
+  ws.onopen=()=>{tsend(2100,{clientId:CID,clientSecret:raw('mq_sec')});T.hb=setInterval(()=>tsend(51,{}),8000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.payloadType===2138&&String(m.clientMsgId).startsWith('auto'))return autoBars(m.payload||{});thandle(m.payloadType,m.payload||{})};
+  ws.onclose=()=>{if(T.ws!==ws)return;const again=A.on;tclose();tsay('Disconnected from cTrader.'+(again?' Reconnecting…':' Tap connect again.'),true);if(again)setTimeout(()=>{if(A.on&&!T.ws)tconnect(env)},5000)};
+}
+function tclose(){clearInterval(T.hb);clearInterval(T.rf);const w=T.ws;T.ws=null;if(w){w.onclose=null;w.close()}T.ready=false;T.acct=0;T.sym=null;T.syms=[];T.info={};T.px={};T.pos=[];$('tpanel').classList.add('hide');$('taccts').textContent=''}
+function trefresh(){tsend(2121,acc());tsend(2124,acc())}
+function thandle(t,p){
+  if(t===2101)tsend(2149,{accessToken:T.tok});
+  else if(t===2150){const list=(p.ctidTraderAccount||[]).filter(a=>!!a.isLive===(T.env==='live'));
+    if(!list.length)return tsay('No '+T.env+' account on this login.',true);
+    const use=id=>{T.acct=id;$('taccts').textContent='';tsend(2102,acc({accessToken:T.tok}))};
+    if(list.length===1)return use(list[0].ctidTraderAccountId);
+    tsay('Choose the account:');list.forEach(a=>{const b=el('button','Account '+(a.traderLogin||a.ctidTraderAccountId));b.onclick=()=>use(a.ctidTraderAccountId);$('taccts').append(b)})}
+  else if(t===2103){T.ready=true;T.sub=new Set();tsay('Connected: '+T.env.toUpperCase()+' account '+T.acct+'. Orders here are sent to your broker.');$('tpanel').classList.remove('hide');trefresh();tsend(2114,acc());T.rf=setInterval(trefresh,5000)}
+  else if(t===2115){T.syms=(p.symbol||[]).filter(s=>s.symbolName);$('tsyms').textContent='';T.syms.forEach(s=>{const o=el('option');o.value=s.symbolName;$('tsyms').append(o)});tradeFollow();if(!T.sym){const g=findSym('XAUUSD')||T.syms[0];if(g)tpick(g)}}
+  else if(t===2117){(p.symbol||[]).forEach(s=>{T.info[s.symbolId]=s});const s=T.sym&&T.info[T.sym.symbolId];if(s&&!$('tlot').value&&s.lotSize)$('tlot').value=+(s.minVolume/s.lotSize).toFixed(4);trisk();positions()}
+  else if(t===2122&&p.trader){T.money=p.trader.moneyDigits||2;$('tbal').textContent=(p.trader.balance/10**T.money).toFixed(2)}
+  else if(t===2125){T.pos=(p.position||[]).filter(q=>q.tradeData);const need=[...new Set(T.pos.map(q=>q.tradeData.symbolId))].filter(id=>!T.px[id]);if(need.length){need.forEach(id=>{T.px[id]={};subscribe(id)});tsend(2116,acc({symbolId:need}))}positions()}
+  else if(t===2131){const q=T.px[p.symbolId]=T.px[p.symbolId]||{};if(p.bid)q.bid=p.bid/1e5;if(p.ask)q.ask=p.ask/1e5;if(T.sym&&p.symbolId===T.sym.symbolId){$('tpx').textContent=(q.bid||'—')+' / '+(q.ask||'—');trisk()}positions()}
+  else if(t===2138){if(T.sym&&p.symbolId===T.sym.symbolId){T.bars=(p.trendbar||[]).map(b=>(+b.low+ +(b.deltaClose||0))/1e5);trend()}}
+  else if(t===2126){const d=p.order&&p.order.tradeData;if(p.errorCode)tsay('Order refused: '+p.errorCode,true);else if(p.executionType===3||p.executionType==='ORDER_FILLED'){tsay('Filled by the broker'+(d?' ('+(d.tradeSide===1?'buy':'sell')+')':'')+'.');trefresh()}else if(p.executionType===7||p.executionType==='ORDER_REJECTED')tsay('The broker rejected the order.',true)}
+  else if(t===2132||t===2142){T.busy=0;tsay('cTrader: '+(p.description||p.errorCode||'error')+(/TOKEN|AUTH/i.test(p.errorCode||'')?' — log in again on your trading bot.':''),true)}
+}
+function findSym(x){x=x.toUpperCase();const flat=n=>n.toUpperCase().replace(/[^A-Z0-9]/g,'');return T.syms.find(s=>s.symbolName.toUpperCase()===x)||T.syms.find(s=>{const n=s.symbolName.toUpperCase();return n===x+'.US'||n===x+'.NYSE'||n===x+'.NAS'||n===x+'.NASDAQ'})||T.syms.find(s=>flat(s.symbolName)===flat(x))}
+function tradeFollow(){if(!T.ready||!current||view!=='trade')return;const s=findSym(current.c.sym);if(s){if(!T.sym||T.sym.symbolId!==s.symbolId)tpick(s)}else if(T.syms.length)tsay('Your broker has no market for '+current.c.sym+'. Pick another market below.',true)}
+function tpick(s){T.sym=s;T.bars=[];$('tsym').value=s.symbolName;$('tsymn').textContent=s.symbolName+' bid / ask';$('tpx').textContent='—';$('tlot').value='';$('ttrend').textContent='Loading daily prices…';trisk();
+  const id=s.symbolId;T.px[id]=T.px[id]||{};tsend(2116,acc({symbolId:[id]}));subscribe(id);tsend(2137,acc({symbolId:id,period:12,fromTimestamp:Date.now()-900*864e5,toTimestamp:Date.now(),count:600}))}
+$('tsym').onchange=()=>{const s=findSym($('tsym').value.trim());if(s)tpick(s);else tsay('No market with that name at your broker.',true)};
+function order(){
+  if(!T.ready||!T.sym)return{err:'Connect and choose a market first.'};
+  const s=T.info[T.sym.symbolId],q=T.px[T.sym.symbolId];if(!s||!s.lotSize)return{err:'Waiting for the market details…'};if(!q||!q.bid||!q.ask)return{err:'No live price. The market may be closed.'};
+  const lot=+$('tlot').value,sl=+$('tsl').value,tp=+$('ttp').value,step=+s.stepVolume||1,min=+s.minVolume||1;
+  if(!(lot>0))return{err:'Enter a size.'};const vol=Math.round(lot*s.lotSize/step)*step;
+  if(vol<min)return{err:'Smallest size here is '+(min/s.lotSize)+' lot.'};if(s.maxVolume&&vol>s.maxVolume)return{err:'Size is too big.'};
+  if(!(sl>0&&sl<=50))return{err:'A stop loss between 0 and 50% is required.'};
+  const unit=10**(5-Math.min(5,s.digits==null?5:s.digits)),rel=pct=>Math.max(unit,Math.round(q.ask*pct/100*1e5/unit)*unit);
+  return{vol,lot:vol/s.lotSize,sl,tp,rsl:rel(sl),rtp:tp>0?rel(tp):0,q,units:vol/100}
+}
+function trisk(){const o=order();$('trisk').textContent=o.err||`If the stop is hit you lose about ${(o.units*o.rsl/1e5).toFixed(2)}${o.tp>0?`, at take profit you gain about ${(o.units*o.rtp/1e5).toFixed(2)}`:''} (in the market's own currency, before spread and fees).`}
+['tlot','tsl','ttp'].forEach(i=>$(i).oninput=trisk);
+function place_(side){
+  const o=order();if(o.err)return tsay(o.err,true);if(Date.now()-T.busy<3000)return;
+  if(!confirm(`${T.env.toUpperCase()} account ${T.acct}\n\n${side===1?'BUY':'SELL'} ${o.lot} lot ${T.sym.symbolName} at about ${side===1?o.q.ask:o.q.bid}\nStop loss ${o.sl}%${o.tp>0?', take profit '+o.tp+'%':''}\nLoss at the stop: about ${(o.units*o.rsl/1e5).toFixed(2)} (more if price jumps past it)\n\nSend this order?`))return;
+  T.busy=Date.now();const req=acc({symbolId:T.sym.symbolId,orderType:1,tradeSide:side,volume:o.vol,relativeStopLoss:o.rsl,label:'SLK'});if(o.rtp)req.relativeTakeProfit=o.rtp;tsend(2106,req);tsay('Order sent, waiting for the broker…');setTimeout(trefresh,1500)
+}
+$('tDemo').onclick=()=>tconnect('demo');$('tLive').onclick=()=>tconnect('live');
+$('tbuy').onclick=()=>place_(1);$('tsell').onclick=()=>place_(2);
+let posKey='';
+function positions(){
+  const box=$('tpos'),name=id=>{const s=T.syms.find(s=>s.symbolId===id);return s?s.symbolName:'#'+id};
+  const key=T.pos.map(q=>q.positionId+':'+q.tradeData.volume).join();
+  if(key!==posKey||!box.childElementCount){posKey=key;box.textContent='';if(!T.pos.length){box.textContent='None.';return}
+    T.pos.forEach(q=>{const row=el('div',null,'line');row.append(el('span',null),el('button','Close'));row.firstChild.id='p'+q.positionId;row.firstChild.style.flex='1';row.lastChild.onclick=()=>{if(confirm('Close '+name(q.tradeData.symbolId)+' now?')){tsend(2111,acc({positionId:q.positionId,volume:q.tradeData.volume}));setTimeout(trefresh,1200)}};box.append(row)})}
+  T.pos.forEach(q=>{const c=$('p'+q.positionId);if(!c)return;const d=q.tradeData,buy=d.tradeSide===1,x=T.px[d.symbolId]||{},now=buy?x.bid:x.ask,pl=now&&q.price?(buy?now-q.price:q.price-now)*d.volume/100:null;
+    c.textContent=`${buy?'BUY':'SELL'} ${name(d.symbolId)} @ ${q.price}${q.stopLoss?' · SL '+q.stopLoss:' · no stop'}${pl===null?'':' · '+(pl>=0?'+':'')+pl.toFixed(2)}`})
+}
+/* same 20/50-day trend rule and test as the Morgan Intelligence project, run on the broker's own daily closes */
+function trend(){
+  const c=T.bars,box=$('ttrend');if(c.length<60){box.textContent='Not enough daily history.';return}
+  const avg=(a,n,i)=>{let s=0;for(let k=i-n+1;k<=i;k++)s+=a[k];return s/n},last=c.length-1;
+  let up=0,dn=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)up+=d;else dn-=d}
+  const rsi=dn?100-100/(1+up/dn):100,a=avg(c,20,last),b=avg(c,50,last);
+  const sig=c[last]>a&&a>b&&rsi>=50&&rsi<=70?'BULLISH':c[last]<a&&a<b&&rsi>=30&&rsi<=50?'BEARISH':'WAIT';
+  let inPos=0,entry=0,eq=1,peak=1,dd=0,n=0,w=0;const out=px=>{const r=px/entry-1-.002;eq*=1+r;n++;if(r>0)w++;inPos=0};
+  for(let i=50;i<c.length;i++){const want=c[i]>avg(c,20,i)&&avg(c,20,i)>avg(c,50,i);if(inPos&&!want)out(c[i]);else if(!inPos&&want){inPos=1;entry=c[i]}peak=Math.max(peak,eq);dd=Math.max(dd,(peak-eq)/peak)}
+  if(inPos)out(c[last]);peak=Math.max(peak,eq);dd=Math.max(dd,(peak-eq)/peak);
+  const hold=(c[last]/c[50]-1)*100;
+  box.textContent=`Now: ${sig} (RSI ${rsi.toFixed(0)}, 20-day ${a.toFixed(2)}, 50-day ${b.toFixed(2)}). Past test of buying this trend over ${c.length-50} days: ${n} trades, ${n?(w/n*100).toFixed(0):0}% won, result ${((eq-1)*100).toFixed(1)}%, worst drop ${(dd*100).toFixed(1)}%. Just holding made ${hold.toFixed(1)}%. Past results do not predict future ones.`
+}
+
+/* ---------- AI through your relay (the key stays in Cloudflare, never in this page) ---------- */
+let aiNote='';
+async function askAI(system,user){
+  if(!relay)throw new Error('Add your relay address in setup.');
+  const r=await fetch(relay.replace(/\/+$/,'')+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system,user})});
+  const d=await r.json().catch(()=>({error:'The relay has no AI yet. Update worker.js.'}));
+  if(!r.ok||!d.text)throw new Error(d.error||'AI error '+r.status);return d.text;
+}
+async function aiRead(f){
+  const my=job,text=$('doc').textContent.replace(/\s+/g,' ');
+  const at=Math.max(0,text.search(/Item\s*\d|Results of Operations|Management.s Discussion/i));
+  try{const out=await askAI('You summarise SEC filings. Use only the text given. Reply with up to 4 short plain sentences. No advice, no invented numbers.',f.c.name+' '+f.form+'\n'+text.slice(at,at+6000));
+    if(my===job){aiNote=out.slice(0,900);showFacts()}}catch(e){if(my===job){aiNote='AI not available: '+e.message;showFacts()}}
+}
+$('aitest').onclick=async()=>{alog('Testing the AI…');try{alog('AI answered: '+(await askAI('Reply with the single word OK.','test')).slice(0,60))}catch(e){alog('AI failed: '+e.message)}};
+
+/* ---------- auto trading ---------- */
+const A={on:false,env:'',timer:null,done:{},pend:{},busy:false,asked:{},lock:null};
+function subscribe(id){if(!T.sub)T.sub=new Set();if(T.sub.has(id))return;T.sub.add(id);tsend(2127,acc({symbolId:[id]}))}
+function alog(t){const p=el('div',new Date().toLocaleTimeString('en-GB')+' · '+t),b=$('alog');b.prepend(p);while(b.childElementCount>40)b.lastChild.remove()}
+const AKEYS=['amk','atf','alot','asl','atp','arisk','aday','aopen','amax'];
+AKEYS.forEach(k=>{if(store.get(k))$(k).value=store.get(k);$(k).onchange=()=>store.set(k,$(k).value)});
+const num=k=>+$(k).value;
+const usdPriced=s=>/USD$|\.US$|\.NYSE$|\.NAS$|\.NASDAQ$/i.test(s.symbolName);
+function markets(){return $('amk').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>({x,s:findSym(x)}))}
+function autoStop(why){if(!A.on)return;A.on=false;clearInterval(A.timer);if(A.lock){A.lock.release().catch(()=>{});A.lock=null}$('auto').textContent='AUTO OFF';$('auto').classList.remove('on');alog('AUTO stopped. '+(why||'Open trades keep their stop loss at the broker.'))}
+async function wake(){try{A.lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(A.on&&!document.hidden)wake()});
+$('auto').onclick=()=>{
+  if(A.on)return autoStop();
+  if(!T.ready)return tsay('Connect first.',true);
+  if(!['alot','asl','atp','arisk','aday','aopen','amax'].every(k=>num(k)>0)||num('asl')>50)return tsay('Fill in every AUTO box with a number above zero.',true);
+  const m=markets();if(!m.length||m.some(o=>!o.s))return tsay('Your broker has no market called '+(m.find(o=>!o.s)||{x:'(empty)'}).x+'.',true);
+  const bad=m.find(o=>!usdPriced(o.s));if(bad)return tsay('AUTO works only on markets priced in US dollars. Remove '+bad.x+'.',true);
+  if(!confirm('Turn AUTO ON for your '+T.env.toUpperCase()+' account '+T.acct+'?\n\nIt will buy and sell '+m.map(o=>o.s.symbolName).join(', ')+' by itself, '+num('alot')+' lot per trade.\nLoss per trade up to about $'+num('arisk')+', stops for the day near -$'+num('aday')+'. Fast price jumps can lose more.\n\nIt is not proven to make money. It runs only while this page stays open.'))return;
+  A.on=true;A.env=T.env;A.done={};A.pend={};A.asked={};$('auto').textContent='AUTO ON — tap to stop';$('auto').classList.add('on');wake();
+  alog('AUTO started on '+T.env.toUpperCase()+'.');A.timer=setInterval(autoTick,20000);autoTick();
+};
+const today=()=>new Date().toISOString().slice(0,10);
+const floating=()=>T.pos.reduce((a,q)=>{const d=q.tradeData,x=T.px[d.symbolId]||{},buy=d.tradeSide===1,now=buy?x.bid:x.ask;return a+(now&&q.price?(buy?now-q.price:q.price-now)*d.volume/100:0)},0);
+function dayState(){
+  const k='d_'+T.env+T.acct+today();let d=null;try{d=JSON.parse(store.get(k))}catch(e){}
+  const bal=+$('tbal').textContent;if(!d){if(!Number.isFinite(bal))return null;d={start:bal,n:0,stopped:false};store.set(k,JSON.stringify(d))}
+  return{d,save:()=>store.set(k,JSON.stringify(d)),lost:d.start-(bal+floating())};
+}
+function autoTick(){
+  if(!A.on||!T.ready)return;const st=dayState();if(!st)return;
+  if(st.d.stopped||st.lost>=num('aday')){if(!st.d.stopped){st.d.stopped=true;st.save()}return autoStop('The daily loss limit was reached. It can start again tomorrow (UTC).')}
+  for(const {s} of markets()){if(!s)continue;subscribe(s.symbolId);if(!T.info[s.symbolId])tsend(2116,acc({symbolId:[s.symbolId]}));
+    const period=num('atf'),min={5:5,7:15,9:60,12:1440}[period];
+    if(T.ws&&T.ws.readyState===1)T.ws.send(JSON.stringify({clientMsgId:'auto'+Date.now(),payloadType:2137,payload:acc({symbolId:s.symbolId,period,fromTimestamp:Date.now()-min*6e4*600,toTimestamp:Date.now(),count:200})}))}
+}
+function rule(c){
+  const last=c.length-1,avg=n=>c.slice(-n).reduce((a,b)=>a+b,0)/n;let up=0,dn=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)up+=d;else dn-=d}
+  const rsi=dn?100-100/(1+up/dn):100,a=avg(20),b=avg(50),p=c[last];
+  return{dir:p>a&&a>b&&rsi>=50&&rsi<=70?1:p<a&&a<b&&rsi>=30&&rsi<=50?-1:0,rsi,a,b,p};
+}
+async function autoBars(p){
+  if(!A.on)return;const s=T.syms.find(s=>s.symbolId===p.symbolId);if(!s)return;
+  const min={5:5,7:15,9:60,12:1440}[num('atf')];
+  const bars=(p.trendbar||[]).filter(b=>(+b.utcTimestampInMinutes+min)*6e4<=Date.now()).sort((a,b)=>a.utcTimestampInMinutes-b.utcTimestampInMinutes);
+  if(bars.length<55)return;const t=bars[bars.length-1].utcTimestampInMinutes;
+  if(A.done[s.symbolId]===t||A.busy)return;
+  if(Date.now()-(t+min)*6e4>min*6e4)return;          /* old candle: market is closed */
+  const c=bars.map(b=>(+b.low+ +(b.deltaClose||0))/1e5),r=rule(c);
+  if(!T.info[s.symbolId]||!(T.px[s.symbolId]||{}).ask)return;
+  A.done[s.symbolId]=t;
+  if(!r.dir){alog(s.symbolName+': no clear trend, waiting.');return}
+  const side=r.dir>0?'BUY':'SELL';
+  A.busy=true;
+  try{
+    if($('aai').checked){let out;try{out=await askAI('You are a strict trade filter. Answer with exactly one word: BUY, SELL or WAIT.',`${s.symbolName} candles of ${min} minutes. Last close ${r.p}. 20 average ${r.a.toFixed(3)}. 50 average ${r.b.toFixed(3)}. RSI ${r.rsi.toFixed(0)}. Last 12 closes: ${c.slice(-12).join(', ')}. The trend rule says ${side}. Do you agree?`)}catch(e){alog(s.symbolName+': AI not available, no trade ('+e.message+')');return}
+      const word=(out.toUpperCase().match(/\b(BUY|SELL|WAIT)\b/)||[])[1];if(word!==side){alog(s.symbolName+': rule says '+side+', AI says '+(word||'unclear')+', no trade.');return}}
+    autoOrder(s,r.dir);
+  }finally{A.busy=false}
+}
+function autoOrder(s,dir){
+  if(!A.on||!T.ready||A.env!==T.env)return;const st=dayState();if(!st)return;const id=s.symbolId,mine=T.pos.filter(q=>q.tradeData.label==='SLK');
+  Object.keys(A.pend).forEach(k=>{if(mine.some(q=>q.tradeData.symbolId===+k)||Date.now()-A.pend[k]>60000)delete A.pend[k]});
+  if(mine.some(q=>q.tradeData.symbolId===id)||A.pend[id])return alog(s.symbolName+': already has an auto trade.');
+  if(mine.length+Object.keys(A.pend).length>=num('aopen'))return alog(s.symbolName+': max open trades reached.');
+  if(st.d.n>=num('amax'))return alog('Max trades for today reached.');
+  const i=T.info[id],q=T.px[id],step=+i.stepVolume||1,vol=Math.round(num('alot')*i.lotSize/step)*step;
+  if(vol<(+i.minVolume||1))return alog(s.symbolName+': smallest size is '+(i.minVolume/i.lotSize)+' lot, raise Lots or pick another market.');
+  const unit=10**(5-Math.min(5,i.digits==null?5:i.digits)),price=dir>0?q.ask:q.bid,rel=pct=>Math.max(unit,Math.round(price*pct/100*1e5/unit)*unit),rsl=rel(num('asl')),risk=vol/100*rsl/1e5;
+  if(risk>num('arisk'))return alog(s.symbolName+': this trade could lose $'+risk.toFixed(2)+', above your limit. Skipped.');
+  if(st.lost+risk>num('aday'))return alog(s.symbolName+': too close to the daily loss limit. Skipped.');
+  A.pend[id]=Date.now();st.d.n++;st.save();
+  tsend(2106,acc({symbolId:id,orderType:1,tradeSide:dir>0?1:2,volume:vol,relativeStopLoss:rsl,relativeTakeProfit:rel(num('atp')),label:'SLK'}));
+  alog((dir>0?'BUY ':'SELL ')+s.symbolName+' sent. Risk about $'+risk.toFixed(2)+'.');setTimeout(trefresh,1500);
+}
+
+let last=0,tickAcc=0;
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(!paused){acc+=dt;if(acc>.16){acc=0;advance()}
-    if(loop&&!blocks.length&&loopNext&&Date.now()>loopNext&&filings.length){loopNext=0;read(filings[li++%filings.length])}}
+  if(!paused){tickAcc+=dt;if(tickAcc>.16){tickAcc=0;advance()}
+    if(loop&&!blocks.length&&loopNext&&Date.now()>loopNext&&filings.length){loopNext=0;read(filings[li++%filings.length],true)}}
   cos.forEach(c=>{if(c.glow>0)c.glow=Math.max(0,c.glow-dt*.25)});
-  if(view!=='read'&&view!=='heat')drawWeb(dt,paused?0:t);
+  if(view==='split'||view==='web'||view==='orbit')drawWeb(dt,paused?0:t);
   drawBug(paused?0:dt);requestAnimationFrame(frame);
 }
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York'})+' New York'},1000);
 async function start(){
   try{if(!cos.length){say('Loading the S&P 500 list…');await loadCompanies()}
+    $('names').textContent='';cos.forEach(c=>{const o=el('option');o.value=c.sym+' · '+c.name;$('names').append(o)});
     prices();
     if(!relay||!mail){say('Add your relay address and e-mail (⚙) to open real filings.');return}
     await loadFilings();prices();
@@ -364,4 +600,5 @@ async function start(){
 if(store.get('light'))document.body.classList.add('light');
 requestAnimationFrame(frame);
 start().then(()=>{if(!relay||!mail)openSetup()});
+if(store.get('env')&&raw('mq_tok'))tconnect(store.get('env'));
 </script></body></html>
